@@ -22,7 +22,7 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.maven.scm.ChangeFile;
 import org.apache.maven.scm.ChangeSet;
 import org.apache.maven.scm.provider.ScmProviderRepository;
@@ -59,13 +59,13 @@ public class SvnChangeSet extends ChangeSet {
             url += "/";
         }
 
-        String currentFile = url + StringUtils.replace(filename, "\\", "/");
+        String currentFile = url + Strings.CS.replace(filename, "\\", "/");
 
         if (getFiles() != null) {
             for (Iterator<ChangeFile> i = getFiles().iterator(); i.hasNext(); ) {
                 ChangeFile file = i.next();
 
-                if (currentFile.endsWith(StringUtils.replace(file.getName(), "\\", "/"))) {
+                if (currentFile.endsWith(Strings.CS.replace(file.getName(), "\\", "/"))) {
                     return true;
                 }
             }

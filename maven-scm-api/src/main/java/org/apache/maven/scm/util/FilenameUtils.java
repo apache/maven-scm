@@ -20,7 +20,7 @@ package org.apache.maven.scm.util;
 
 import java.io.File;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 
 public final class FilenameUtils {
     private FilenameUtils() {}
@@ -36,6 +36,6 @@ public final class FilenameUtils {
      * @return TODO
      */
     public static String normalizeFilename(String filename) {
-        return StringUtils.replace(StringUtils.replace(filename, "\\", "/"), "//", "/");
+        return Strings.CS.replace(Strings.CS.replace(filename, "\\", "/"), "//", "/");
     }
 }

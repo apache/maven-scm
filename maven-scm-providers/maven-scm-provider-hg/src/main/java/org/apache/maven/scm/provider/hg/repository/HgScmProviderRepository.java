@@ -21,7 +21,7 @@ package org.apache.maven.scm.provider.hg.repository;
 import java.io.File;
 import java.util.Objects;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.maven.scm.provider.ScmProviderRepositoryWithHost;
 
 /**
@@ -156,7 +156,7 @@ public class HgScmProviderRepository extends ScmProviderRepositoryWithHost {
     private String parsePath(String url) {
         if (Objects.equals(protocol, FILE)) {
             // Use OS dependent path separator
-            url = StringUtils.replace(url, "/", File.separator);
+            url = Strings.CS.replace(url, "/", File.separator);
 
             // Test first path separator (*nix systems use them to denote root)
             File tmpFile = new File(url); // most likly a *nix system

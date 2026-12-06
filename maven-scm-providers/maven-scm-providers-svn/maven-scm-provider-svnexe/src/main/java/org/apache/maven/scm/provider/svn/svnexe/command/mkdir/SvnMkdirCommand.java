@@ -22,7 +22,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Iterator;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.maven.scm.ScmException;
 import org.apache.maven.scm.ScmFileSet;
 import org.apache.maven.scm.command.mkdir.AbstractMkdirCommand;
@@ -118,7 +118,7 @@ public class SvnMkdirCommand extends AbstractMkdirCommand implements SvnCommand 
         String dirPath = it.next().getPath();
         // replacing \ with / for windauze
         if (Os.isFamily(Os.FAMILY_WINDOWS)) {
-            dirPath = StringUtils.replace(dirPath, "\\", "/");
+            dirPath = Strings.CS.replace(dirPath, "\\", "/");
         }
 
         if (!createInLocal) {

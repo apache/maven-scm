@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.maven.scm.command.add.AddScmResult;
 import org.apache.maven.scm.command.checkin.CheckInScmResult;
 import org.apache.maven.scm.command.checkout.CheckOutScmResult;
@@ -245,7 +245,7 @@ public abstract class ScmTckTestCase extends ScmTestCase {
 
         Map<String, ScmFile> mappedFiles = new TreeMap<>();
         for (ScmFile scmFile : files) {
-            String path = StringUtils.replace(scmFile.getPath(), "\\", "/");
+            String path = Strings.CS.replace(scmFile.getPath(), "\\", "/");
             mappedFiles.put(path, scmFile);
         }
 

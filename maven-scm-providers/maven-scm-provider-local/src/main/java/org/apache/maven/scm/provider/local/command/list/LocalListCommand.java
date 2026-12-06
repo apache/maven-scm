@@ -23,7 +23,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.maven.scm.ScmException;
 import org.apache.maven.scm.ScmFile;
 import org.apache.maven.scm.ScmFileSet;
@@ -99,8 +99,8 @@ public class LocalListCommand extends AbstractListCommand {
 
                 String path =
                         f.getAbsolutePath().substring(source.getAbsolutePath().length());
-                path = StringUtils.replace(path, "\\", "/");
-                path = StringUtils.replace(path, "/./", "/");
+                path = Strings.CS.replace(path, "\\", "/");
+                path = Strings.CS.replace(path, "/./", "/");
 
                 files.add(new ScmFile(path, ScmFileStatus.CHECKED_IN));
 
