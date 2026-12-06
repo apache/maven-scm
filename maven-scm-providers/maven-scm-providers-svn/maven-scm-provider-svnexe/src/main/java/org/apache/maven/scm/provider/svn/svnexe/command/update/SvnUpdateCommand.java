@@ -21,6 +21,7 @@ package org.apache.maven.scm.provider.svn.svnexe.command.update;
 import java.io.File;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.maven.scm.ScmBranch;
 import org.apache.maven.scm.ScmException;
 import org.apache.maven.scm.ScmFileSet;
@@ -112,8 +113,8 @@ public class SvnUpdateCommand extends AbstractUpdateCommand implements SvnComman
 
         if (settings.isUseCygwinPath()) {
             workingDir = settings.getCygwinMountPath() + "/" + workingDir;
-            workingDir = StringUtils.replace(workingDir, ":", "");
-            workingDir = StringUtils.replace(workingDir, "\\", "/");
+            workingDir = Strings.CS.replace(workingDir, ":", "");
+            workingDir = Strings.CS.replace(workingDir, "\\", "/");
         }
 
         if (version != null && StringUtils.isEmpty(version.getName())) {

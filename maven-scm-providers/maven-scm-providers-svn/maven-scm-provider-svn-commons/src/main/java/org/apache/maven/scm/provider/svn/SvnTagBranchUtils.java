@@ -19,6 +19,7 @@
 package org.apache.maven.scm.provider.svn;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.maven.scm.ScmBranch;
 import org.apache.maven.scm.ScmTag;
 import org.apache.maven.scm.ScmVersion;
@@ -186,7 +187,7 @@ public final class SvnTagBranchUtils {
         if (repositoryUrl.indexOf('?') >= 0) {
             queryString = repositoryUrl.substring(repositoryUrl.indexOf('?'));
             // if repositoryUrl contains a query string, remove it from repositoryUrlRoot; will be re-appended later
-            projectRoot = StringUtils.replace(projectRoot, queryString, "");
+            projectRoot = Strings.CS.replace(projectRoot, queryString, "");
         }
 
         if (branchTagName.indexOf("://") >= 0) {
