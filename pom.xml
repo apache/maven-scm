@@ -262,12 +262,8 @@
           <configuration>
             <inputExcludes combine.children="append">
 
-              <exclude>.checkstyle</exclude>
-              <exclude>.gitignore</exclude>
               <exclude>README.txt</exclude>
               <exclude>*.sh</exclude>
-              <exclude>.git/**</exclude>
-              <exclude>.idea/**</exclude>
               <exclude>**/generated-sources/**</exclude>
               <exclude>**/.gitattributes</exclude>
               <exclude>src/main/resources/repository/**</exclude>
