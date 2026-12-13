@@ -20,8 +20,9 @@ package org.apache.maven.scm.provider.git.gitexe.command.blame;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
 import java.text.SimpleDateFormat;
 import java.util.Iterator;
 import java.util.List;
@@ -128,7 +129,7 @@ class GitBlameConsumerTest extends ScmTestCase {
         File compareWithFile = getTestFile("/src/test/resources/git/blame/git-blame-2.orig");
         assertNotNull(compareWithFile);
 
-        try (BufferedReader r = new BufferedReader(new FileReader(compareWithFile))) {
+        try (BufferedReader r = Files.newBufferedReader(compareWithFile.toPath(), Charset.defaultCharset())) {
             String line;
             SimpleDateFormat blameDateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             blameDateFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
