@@ -19,9 +19,10 @@
 package org.apache.maven.scm.provider.git.jgit.command.checkin;
 
 import java.io.File;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
 
 import org.apache.maven.scm.CommandParameter;
 import org.apache.maven.scm.CommandParameters;
@@ -267,7 +268,8 @@ public class JGitCheckInCommandCommitterAuthorTckTest extends GitCheckInCommandT
     }
 
     private void createFooJava(File fooJava) throws Exception {
-        try (PrintWriter printer = new PrintWriter(new FileWriter(fooJava))) {
+        try (PrintWriter printer =
+                new PrintWriter(Files.newBufferedWriter(fooJava.toPath(), Charset.defaultCharset()))) {
             printer.println("public class Foo");
             printer.println("{");
 
