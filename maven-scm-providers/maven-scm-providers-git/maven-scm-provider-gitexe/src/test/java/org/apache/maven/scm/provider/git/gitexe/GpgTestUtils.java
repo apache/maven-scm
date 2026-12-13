@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.GeneralSecurityException;
 
 import org.codehaus.plexus.util.cli.CommandLineException;
@@ -76,7 +77,7 @@ public class GpgTestUtils {
             if (input == null) {
                 throw new IOException("Secret GPG file not found: " + pgpKeyResourceName);
             }
-            Files.copy(input, tmpFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(input, tmpFile, StandardCopyOption.REPLACE_EXISTING);
         }
         try {
             Commandline cmdLine = createCommandline();
