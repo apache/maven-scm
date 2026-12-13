@@ -26,7 +26,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-import org.apache.commons.lang3.StringUtils;
 import org.codehaus.plexus.util.DirectoryScanner;
 import org.codehaus.plexus.util.FileUtils;
 
@@ -44,7 +43,7 @@ public class ScmFileSet implements Serializable {
     /**
      * @see DirectoryScanner#DEFAULTEXCLUDES
      */
-    private static final String DEFAULT_EXCLUDES = StringUtils.join(DirectoryScanner.DEFAULTEXCLUDES, DELIMITER);
+    private static final String DEFAULT_EXCLUDES = String.join(DELIMITER, DirectoryScanner.DEFAULTEXCLUDES);
 
     private final File basedir;
 
