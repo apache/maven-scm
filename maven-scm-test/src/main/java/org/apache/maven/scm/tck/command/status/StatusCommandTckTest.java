@@ -19,6 +19,7 @@
 package org.apache.maven.scm.tck.command.status;
 
 import java.io.File;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.TreeSet;
@@ -36,6 +37,7 @@ import org.apache.maven.scm.manager.ScmManager;
 import org.apache.maven.scm.repository.ScmRepository;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -103,22 +105,7 @@ public abstract class StatusCommandTckTest extends ScmTckTestCase {
 
         commit(getWorkingCopy(), getScmRepository());
 
-        // /pom.xml
-        this.edit(getUpdatingCopy(), "pom.xml", null, repository);
-        ScmTestCase.makeFile(getUpdatingCopy(), "/pom.xml", "changed pom.xml");
-
-        // /src/test/java/org
-        ScmTestCase.makeDirectory(getUpdatingCopy(), "/src/test/java/org");
-
-        addToWorkingTree(getUpdatingCopy(), new File("src/test/java/org"), repository);
-
-        // /src/main/java/org/Foo.java
-        ScmTestCase.makeFile(getUpdatingCopy(), "/src/main/java/org/Foo.java");
-
-        addToWorkingTree(getUpdatingCopy(), new File("src/main/java/org"), repository);
-
-        // src/main/java/org/Foo.java
-        addToWorkingTree(getUpdatingCopy(), new File("src/main/java/org/Foo.java"), repository);
+        changeUpdatingCopy(repository);
 
         ScmManager scmManager = getScmManager();
 
@@ -162,5 +149,57 @@ public abstract class StatusCommandTckTest extends ScmTckTestCase {
         assertFile(getUpdatingCopy(), "/readme.txt");
 
         assertFalse(new File(getUpdatingCopy(), "/project.xml").exists(), "project.xml created incorrectly");
+    }
+
+    private void changeUpdatingCopy(ScmRepository repository) throws Exception {
+        // /pom.xml
+        this.edit(getUpdatingCopy(), "pom.xml", null, repository);
+        ScmTestCase.makeFile(getUpdatingCopy(), "/pom.xml", "changed pom.xml");
+
+        // /src/test/java/org
+        ScmTestCase.makeDirectory(getUpdatingCopy(), "/src/test/java/org");
+
+        addToWorkingTree(getUpdatingCopy(), new File("src/test/java/org"), repository);
+
+        // /src/main/java/org/Foo.java
+        ScmTestCase.makeFile(getUpdatingCopy(), "/src/main/java/org/Foo.java");
+
+        addToWorkingTree(getUpdatingCopy(), new File("src/main/java/org"), repository);
+
+        // src/main/java/org/Foo.java
+        addToWorkingTree(getUpdatingCopy(), new File("src/main/java/org/Foo.java"), repository);
+    }
+
+    @Test
+    protected void testStatusWithFilteredFileSet() throws Exception {
+        ScmRepository repository = makeScmRepository(getScmUrl());
+        File basedir = getUpdatingCopy();
+        checkOut(basedir, repository);
+        changeUpdatingCopy(repository);
+
+        String added = "src/main/java/org/Foo.java";
+        assertAll(
+                () -> assertStatus(
+                        repository, new ScmFileSet(basedir, new File("pom.xml")), ScmFileStatus.MODIFIED, "pom.xml"),
+                () -> assertStatus(repository, new ScmFileSet(basedir, "**/*.java", null), ScmFileStatus.ADDED, added),
+                () -> assertStatus(repository, new ScmFileSet(basedir, "**/*", "pom.xml"), ScmFileStatus.ADDED, added));
+
+        // A second change under src distinguishes filtering from simply running status in that directory.
+        edit(basedir, "src/main/java/Application.java", null, repository);
+        ScmTestCase.makeFile(basedir, "/src/main/java/Application.java", "changed Application.java");
+        String relative = "main/java/org/Foo.java";
+        ScmFileSet files = new ScmFileSet(new File(basedir, "src"), new File(relative));
+        // Git reports paths relative to the base directory, JGit relative to the work tree.
+        assertStatus(repository, files, ScmFileStatus.ADDED, relative, added);
+    }
+
+    private void assertStatus(ScmRepository repository, ScmFileSet files, ScmFileStatus status, String... paths)
+            throws Exception {
+        StatusScmResult result = getScmManager().getProviderByUrl(getScmUrl()).status(repository, files);
+        assertResultIsSuccess(result);
+        List<ScmFile> changed = result.getChangedFiles();
+        assertEquals(1, changed.size(), () -> "Expected one change but got " + changed);
+        assertTrue(Arrays.asList(paths).contains(changed.get(0).getPath()), () -> "Unexpected path in " + changed);
+        assertEquals(status, changed.get(0).getStatus());
     }
 }
