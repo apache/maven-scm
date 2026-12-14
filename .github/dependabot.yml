@@ -38,6 +38,9 @@ updates:
         versions: [">= 3.10.0"]
       - dependency-name: "org.apache.maven:maven-settings-builder"
         versions: [">= 3.10.0"]
+      # JGit 6 requires Java 11; 5.13.x is the last line for Java 8.
+      - dependency-name: "org.eclipse.jgit:*"
+        versions: [">= 6.0.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
