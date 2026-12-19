@@ -19,6 +19,8 @@
 package org.apache.maven.scm.provider.svn.svnexe.command.status;
 
 import org.apache.maven.scm.provider.svn.command.status.SvnStatusCommandTckTest;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import static org.apache.maven.scm.provider.svn.SvnScmTestUtils.SVN_COMMAND_LINE;
 
@@ -30,5 +32,12 @@ public class SvnExeStatusCommandTckTest extends SvnStatusCommandTckTest {
     @Override
     public String getScmProviderCommand() {
         return SVN_COMMAND_LINE;
+    }
+
+    @Override
+    @Test
+    @Disabled("svn status ignores the file list in ScmFileSet (apache/maven-scm#1467)")
+    protected void testStatusWithFilteredFileSet() throws Exception {
+        super.testStatusWithFilteredFileSet();
     }
 }

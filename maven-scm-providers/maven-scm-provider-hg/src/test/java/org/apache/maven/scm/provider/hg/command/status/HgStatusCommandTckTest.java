@@ -20,6 +20,8 @@ package org.apache.maven.scm.provider.hg.command.status;
 
 import org.apache.maven.scm.provider.hg.HgRepoUtils;
 import org.apache.maven.scm.tck.command.status.StatusCommandTckTest;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import static org.apache.maven.scm.provider.hg.HgRepoUtils.HG_COMMAND_LINE;
 
@@ -38,5 +40,12 @@ public class HgStatusCommandTckTest extends StatusCommandTckTest {
 
     public void initRepo() throws Exception {
         HgRepoUtils.initRepo();
+    }
+
+    @Override
+    @Test
+    @Disabled("hg status ignores the file list in ScmFileSet (apache/maven-scm#1467)")
+    protected void testStatusWithFilteredFileSet() throws Exception {
+        super.testStatusWithFilteredFileSet();
     }
 }
