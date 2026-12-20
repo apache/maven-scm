@@ -264,7 +264,8 @@ public class GitCheckInCommand extends AbstractCheckInCommand implements GitComm
             Map<String, String> environmentVariables,
             SignOption signOption)
             throws ScmException {
-        Commandline cl = GitCommandLineUtils.getBaseGitCommandLine(fileSet.getBasedir(), "commit");
+        Commandline cl =
+                GitCommandLineUtils.getBaseGitCommandLine(fileSet.getBasedir(), "commit", null, environmentVariables);
 
         cl.createArg().setValue("--verbose");
 

@@ -21,6 +21,7 @@ package org.apache.maven.scm.provider.git.gitexe.command.checkin;
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Path;
 
 import org.apache.maven.scm.CommandParameter;
 import org.apache.maven.scm.CommandParameters;
@@ -41,6 +42,7 @@ import org.codehaus.plexus.util.FileUtils;
 import org.codehaus.plexus.util.cli.Commandline;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.apache.maven.scm.provider.git.GitScmTestUtils.GIT_COMMAND_LINE;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -183,7 +185,7 @@ public class GitCheckInCommandTest extends ScmTestCase {
     }
 
     @Test
-    void testSignedCheckin() throws Exception {
+    void testSignedCheckin(@TempDir Path gnupgHome) throws Exception {
         checkSystemCmdPresence(GIT_COMMAND_LINE);
         checkSystemCmdPresence(GpgTestUtils.BINARY_NAME);
 
@@ -209,11 +211,12 @@ public class GitCheckInCommandTest extends ScmTestCase {
         });
 
         try {
-            GpgTestUtils.importKey(GpgTestUtils.JOHN_DOE_SECRET_KEY_RESOURCE_NAME);
-        } catch (Exception e) {
-            abort("GPG key import failed, skipping test: " + e.getMessage());
-        }
-        try {
+            try {
+                GpgTestUtils.importKey(gnupgHome, GpgTestUtils.JOHN_DOE_SECRET_KEY_RESOURCE_NAME);
+            } catch (Exception e) {
+                abort("GPG key import failed, skipping test: " + e.getMessage());
+            }
+
             // Creating beer.xml
             File beerFile = new File(checkedOutRepo.getAbsolutePath(), "beer.xml");
             FileUtils.fileWrite(beerFile.getAbsolutePath(), "1/2 litre");
@@ -221,12 +224,16 @@ public class GitCheckInCommandTest extends ScmTestCase {
             CommandParameters parameters = new CommandParameters();
             parameters.setSignOption(CommandParameter.SIGN_OPTION, SignOption.FORCE_SIGN);
             parameters.setString(CommandParameter.MESSAGE, "Created beer file");
+            // run the command directly to pass GNUPGHOME, so that Git signs with the keyring in gnupgHome
             CheckInScmResult checkInScmResult =
-                    getScmManager().checkIn(scmRepository, new ScmFileSet(checkedOutRepo, "beer.xml"), parameters);
+                    (CheckInScmResult) new GitCheckInCommand(GpgTestUtils.environment(gnupgHome))
+                            .execute(
+                                    scmRepository.getProviderRepository(),
+                                    new ScmFileSet(checkedOutRepo, "beer.xml"),
+                                    parameters);
             assertResultIsSuccess(checkInScmResult);
         } finally {
-            // Clean up GPG key after test
-            GpgTestUtils.deleteSecretKey(GpgTestUtils.JOHN_DOE_KEY_FINGERPRINT);
+            GpgTestUtils.stopAgent(gnupgHome);
         }
     }
 
