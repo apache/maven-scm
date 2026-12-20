@@ -23,7 +23,9 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.security.GeneralSecurityException;
+import java.util.Collections;
+import java.util.Locale;
+import java.util.Map;
 
 import org.codehaus.plexus.util.cli.CommandLineException;
 import org.codehaus.plexus.util.cli.CommandLineUtils;
@@ -32,14 +34,42 @@ import org.codehaus.plexus.util.cli.StreamConsumer;
 
 public class GpgTestUtils {
 
-    public static final String JOHN_DOE_KEY_FINGERPRINT = "DB91A1890A878E54C01ADEAC821EAC9D0567A97F";
     public static final String JOHN_DOE_KEY_LONG_ID = "821EAC9D0567A97F";
     public static final String JOHN_DOE_SECRET_KEY_RESOURCE_NAME = "/gpg/john-doe-secret-key.asc";
     public static final String BINARY_NAME = "gpg";
 
-    private static Commandline createCommandline() {
+    /**
+     * Returns the environment that points GPG, and Git when it signs, at the given home directory,
+     * so that tests never read or change the keyring of the user running the build.
+     *
+     * @param gnupgHome the GPG home directory to use
+     * @return the environment variables to pass to the GPG or Git process
+     */
+    public static Map<String, String> environment(Path gnupgHome) {
+        String home = gnupgHome.toAbsolutePath().toString();
+        // the MSYS gpg of Git for Windows takes "C:\\..." for a relative path
+        if (home.indexOf(':') == 1 && isMsysGpg()) {
+            home = "/" + home.substring(0, 1).toLowerCase(Locale.ROOT)
+                    + home.substring(2).replace('\\', '/');
+        }
+        return Collections.singletonMap("GNUPGHOME", home);
+    }
+
+    private static boolean isMsysGpg() {
         Commandline commandLine = new Commandline(BINARY_NAME);
-        commandLine.createArg().setValue("--batch");
+        commandLine.createArg().setValue("--version");
+        CommandLineUtils.StringStreamConsumer stdout = new CommandLineUtils.StringStreamConsumer();
+        try {
+            CommandLineUtils.executeCommandLine(commandLine, stdout, stdout);
+        } catch (CommandLineException e) {
+            return false;
+        }
+        return stdout.getOutput().contains("Home: /");
+    }
+
+    private static Commandline createCommandline(String executable, Path gnupgHome) {
+        Commandline commandLine = new Commandline(executable);
+        environment(gnupgHome).forEach(commandLine::addEnvironment);
         return commandLine;
     }
 
@@ -66,12 +96,13 @@ public class GpgTestUtils {
     }
 
     /**
-     * Imports a PGP key from a resource file.
+     * Imports a PGP key from a resource file into the keyring in the given home directory.
      *
+     * @param gnupgHome the GPG home directory holding the keyring
      * @param pgpKeyResourceName the name of the resource containing the PGP key
      * @throws IOException if an I/O error occurs while reading the resource
      */
-    public static void importKey(String pgpKeyResourceName) throws IOException {
+    public static void importKey(Path gnupgHome, String pgpKeyResourceName) throws IOException {
         Path tmpFile = Files.createTempFile("gpg-secret-key", ".key");
         try (InputStream input = GpgTestUtils.class.getResourceAsStream(pgpKeyResourceName)) {
             if (input == null) {
@@ -80,7 +111,8 @@ public class GpgTestUtils {
             Files.copy(input, tmpFile, StandardCopyOption.REPLACE_EXISTING);
         }
         try {
-            Commandline cmdLine = createCommandline();
+            Commandline cmdLine = createCommandline(BINARY_NAME, gnupgHome);
+            cmdLine.createArg().setValue("--batch");
             cmdLine.createArg().setValue("--import");
             cmdLine.createArg().setFile(tmpFile.toFile());
             execute(cmdLine);
@@ -92,20 +124,24 @@ public class GpgTestUtils {
     }
 
     /**
-     * Deletes a secret key by its fingerprint.
+     * Stops the GPG agent started for the given home directory and removes its socket directory, so that
+     * neither outlives the test. Failures are printed and do not fail the test, as {@code gpgconf} may be
+     * missing.
      *
-     * @param fingerprint the fingerprint of the secret key to delete
-     * @throws GeneralSecurityException if an error occurs while executing the command
+     * @param gnupgHome the GPG home directory whose agent to stop
      */
-    public static void deleteSecretKey(String fingerprint) throws GeneralSecurityException {
-        Commandline cmdLine = createCommandline();
-        cmdLine.createArg().setValue("--yes");
-        cmdLine.createArg().setValue("--delete-secret-key");
-        cmdLine.createArg().setValue(fingerprint);
+    public static void stopAgent(Path gnupgHome) {
+        runGpgconf(gnupgHome, "--kill", "gpg-agent");
+        runGpgconf(gnupgHome, "--remove-socketdir");
+    }
+
+    private static void runGpgconf(Path gnupgHome, String... args) {
+        Commandline cmdLine = createCommandline("gpgconf", gnupgHome);
+        cmdLine.addArguments(args);
         try {
             execute(cmdLine);
         } catch (CommandLineException e) {
-            throw new GeneralSecurityException("Deleting key failed", e);
+            System.err.println("gpgconf " + String.join(" ", args) + " failed: " + e.getMessage());
         }
     }
 }
