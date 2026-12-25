@@ -23,6 +23,8 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.maven.scm.ScmException;
@@ -85,13 +87,15 @@ public class GitAddCommand extends AbstractAddCommand implements GitCommand {
 
         List<ScmFile> changedFiles = new ArrayList<>();
 
+        Set<String> requestedPaths = fileSet.getFileList().stream()
+                .map(f -> FilenameUtils.separatorsToUnix(f.getPath()))
+                .collect(Collectors.toSet());
+
         // rewrite all detected files to now have status 'checked_in'
         for (ScmFile scmfile : statusConsumer.getChangedFiles()) {
             // if a specific fileSet is given, we have to check if the file is really tracked
-            for (File f : fileSet.getFileList()) {
-                if (FilenameUtils.separatorsToUnix(f.getPath()).equals(scmfile.getPath())) {
-                    changedFiles.add(scmfile);
-                }
+            if (requestedPaths.contains(scmfile.getPath())) {
+                changedFiles.add(scmfile);
             }
         }
 
