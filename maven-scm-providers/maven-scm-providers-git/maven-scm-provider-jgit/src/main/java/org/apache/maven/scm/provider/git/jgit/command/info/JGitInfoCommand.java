@@ -70,7 +70,8 @@ public class JGitInfoCommand extends AbstractCommand implements GitCommand {
             } else {
                 if (isShallowRepository(git.getRepository())) {
                     logger.warn(
-                            "Git repository {} is shallow; info dates may not identify the file's last change", basedir);
+                            "Git repository {} is shallow; info dates may not identify the file's last change",
+                            basedir);
                 }
                 // iterate over all files
                 for (File file : JGitUtils.getWorkingCopyRelativePaths(
