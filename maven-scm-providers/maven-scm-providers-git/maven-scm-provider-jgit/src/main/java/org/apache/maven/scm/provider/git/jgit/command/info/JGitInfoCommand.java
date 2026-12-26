@@ -37,6 +37,7 @@ import org.apache.maven.scm.provider.git.jgit.command.JGitUtils;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.ObjectReader;
 import org.eclipse.jgit.lib.PersonIdent;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
@@ -67,6 +68,10 @@ public class JGitInfoCommand extends AbstractCommand implements GitCommand {
                 RevCommit headCommit = git.getRepository().parseCommit(objectId);
                 infoItems.add(getInfoItem(headCommit, fileSet.getBasedir()));
             } else {
+                if (isShallowRepository(git.getRepository())) {
+                    logger.warn(
+                            "Git repository {} is shallow; info dates may not identify the file's last change", basedir);
+                }
                 // iterate over all files
                 for (File file : JGitUtils.getWorkingCopyRelativePaths(
                         git.getRepository().getWorkTree(), fileSet)) {
@@ -78,6 +83,12 @@ public class JGitInfoCommand extends AbstractCommand implements GitCommand {
             throw new ScmException("JGit resolve failure!", e);
         } finally {
             JGitUtils.closeRepo(git);
+        }
+    }
+
+    static boolean isShallowRepository(Repository repository) throws IOException {
+        try (ObjectReader reader = repository.newObjectReader()) {
+            return !reader.getShallowCommits().isEmpty();
         }
     }
 
