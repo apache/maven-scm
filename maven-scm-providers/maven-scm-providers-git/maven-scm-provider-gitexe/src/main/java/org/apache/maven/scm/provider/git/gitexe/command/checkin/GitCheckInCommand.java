@@ -234,7 +234,7 @@ public class GitCheckInCommand extends AbstractCheckInCommand implements GitComm
             throw new ScmException("Could not detect the current branch. Don't know where I should push to!");
         }
 
-        cl.createArg().setValue(repository.getPushUrl());
+        GitCommandLineUtils.addOperand(cl, repository.getPushUrl());
 
         cl.createArg().setValue("refs/heads/" + branch + ":" + "refs/heads/" + branch);
 

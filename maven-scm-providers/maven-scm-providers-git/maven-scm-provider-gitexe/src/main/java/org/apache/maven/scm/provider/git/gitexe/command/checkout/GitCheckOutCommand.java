@@ -156,7 +156,7 @@ public class GitCheckOutCommand extends AbstractCheckOutCommand implements GitCo
         Commandline gitCheckout = GitCommandLineUtils.getBaseGitCommandLine(workingDirectory, "checkout");
 
         if (version != null && StringUtils.isNotEmpty(version.getName())) {
-            gitCheckout.createArg().setValue(version.getName());
+            GitCommandLineUtils.addOperand(gitCheckout, version.getName());
         }
 
         return gitCheckout;
@@ -186,10 +186,12 @@ public class GitCheckOutCommand extends AbstractCheckOutCommand implements GitCo
 
             gitClone.createArg().setValue("--branch");
 
-            gitClone.createArg().setValue(version.getName());
+            GitCommandLineUtils.addOperand(gitClone, version.getName());
         }
 
-        gitClone.createArg().setValue(repository.getFetchUrl());
+        gitClone.createArg().setValue("--");
+
+        GitCommandLineUtils.addOperand(gitClone, repository.getFetchUrl());
 
         gitClone.createArg().setValue(workingDirectory.getName());
 
@@ -219,19 +221,19 @@ public class GitCheckOutCommand extends AbstractCheckOutCommand implements GitCo
                 Commandline gitFetch = GitCommandLineUtils.getBaseGitCommandLine(
                         workingDirectory, "fetch", repository, environmentVariables);
 
-                gitFetch.createArg().setValue(repository.getFetchUrl());
+                GitCommandLineUtils.addOperand(gitFetch, repository.getFetchUrl());
                 return gitFetch;
             } else {
                 Commandline gitPull = GitCommandLineUtils.getBaseGitCommandLine(
                         workingDirectory, "pull", repository, environmentVariables);
-                gitPull.createArg().setValue(repository.getFetchUrl());
-                gitPull.createArg().setValue(version.getName() + ":" + version.getName());
+                GitCommandLineUtils.addOperand(gitPull, repository.getFetchUrl());
+                GitCommandLineUtils.addOperand(gitPull, version.getName() + ":" + version.getName());
                 return gitPull;
             }
         } else {
             Commandline gitPull = GitCommandLineUtils.getBaseGitCommandLine(
                     workingDirectory, "pull", repository, environmentVariables);
-            gitPull.createArg().setValue(repository.getFetchUrl());
+            GitCommandLineUtils.addOperand(gitPull, repository.getFetchUrl());
             gitPull.createArg().setValue("master");
             return gitPull;
         }

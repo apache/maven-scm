@@ -82,6 +82,22 @@ public final class GitCommandLineUtils {
     }
 
     /**
+     * Adds a repository URL, or the name of a revision, branch or tag, as one argument. Git would read a value that
+     * starts with a dash as an option; no branch or tag can have such a name.
+     *
+     * @param commandLine the command line to add the argument to
+     * @param operand the value
+     * @throws IllegalArgumentException if the value starts with a dash
+     */
+    public static void addOperand(Commandline commandLine, String operand) {
+        if (operand != null && operand.startsWith("-")) {
+            throw new IllegalArgumentException("A repository URL, revision, branch or tag must not start with '-': "
+                    + GitUtil.maskPasswordInUrl(operand));
+        }
+        commandLine.createArg().setValue(operand);
+    }
+
+    /**
      * Use this only for commands not requiring environment variables (i.e. local commands).
      */
     public static Commandline getBaseGitCommandLine(File workingDirectory, String command) {

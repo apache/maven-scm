@@ -115,11 +115,11 @@ public class GitUpdateCommand extends AbstractUpdateCommand implements GitComman
             GitScmProviderRepository repository, File workingDirectory, ScmVersion scmVersion) {
         Commandline cl = GitCommandLineUtils.getBaseGitCommandLine(workingDirectory, "pull");
 
-        cl.createArg().setLine(repository.getFetchUrl());
+        GitCommandLineUtils.addOperand(cl, repository.getFetchUrl());
 
         // now set the branch where we would like to pull from
         if (scmVersion instanceof ScmBranch) {
-            cl.createArg().setLine(scmVersion.getName());
+            GitCommandLineUtils.addOperand(cl, scmVersion.getName());
         }
 
         return cl;
@@ -143,7 +143,7 @@ public class GitUpdateCommand extends AbstractUpdateCommand implements GitComman
                 && scmVersion.getName() != null
                 && scmVersion.getName().length() > 0) {
             // if any branch is given, lets take em
-            cl.createArg().setValue(scmVersion.getName());
+            GitCommandLineUtils.addOperand(cl, scmVersion.getName());
         }
         // otherwise we work on HEAD/current branch
 

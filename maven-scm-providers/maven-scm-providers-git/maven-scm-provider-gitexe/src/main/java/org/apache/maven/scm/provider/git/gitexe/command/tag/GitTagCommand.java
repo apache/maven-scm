@@ -185,7 +185,7 @@ public class GitTagCommand extends AbstractTagCommand implements GitCommand {
         }
 
         // Note: this currently assumes you have the tag base checked out too
-        cl.createArg().setValue(tag);
+        GitCommandLineUtils.addOperand(cl, tag);
 
         return cl;
     }
@@ -194,7 +194,7 @@ public class GitTagCommand extends AbstractTagCommand implements GitCommand {
         Commandline cl = GitCommandLineUtils.getBaseGitCommandLine(
                 fileSet.getBasedir(), "push", repository, environmentVariables);
 
-        cl.createArg().setValue(repository.getPushUrl());
+        GitCommandLineUtils.addOperand(cl, repository.getPushUrl());
         cl.createArg().setValue("refs/tags/" + tag);
 
         return cl;

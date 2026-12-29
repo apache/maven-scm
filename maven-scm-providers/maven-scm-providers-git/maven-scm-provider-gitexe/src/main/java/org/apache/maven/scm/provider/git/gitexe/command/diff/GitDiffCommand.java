@@ -88,10 +88,10 @@ public class GitDiffCommand extends AbstractDiffCommand implements GitCommand {
         }
 
         if (startVersion != null && StringUtils.isNotEmpty(startVersion.getName())) {
-            cl.createArg().setValue(startVersion.getName());
+            GitCommandLineUtils.addOperand(cl, startVersion.getName());
         }
         if (endVersion != null && StringUtils.isNotEmpty(endVersion.getName())) {
-            cl.createArg().setValue(endVersion.getName());
+            GitCommandLineUtils.addOperand(cl, endVersion.getName());
         }
 
         return cl;
