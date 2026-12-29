@@ -74,7 +74,7 @@ public class HgBranchCommand extends AbstractBranchCommand implements Command {
         File workingDir = fileSet.getBasedir();
 
         // build the command
-        String[] branchCmd = new String[] {HgCommandConstants.BRANCH_CMD, branch};
+        String[] branchCmd = new String[] {HgCommandConstants.BRANCH_CMD, HgCommandConstants.END_OF_OPTIONS, branch};
 
         // keep the command about in string form for reporting
         HgConsumer branchConsumer = new HgConsumer() {
@@ -91,9 +91,8 @@ public class HgBranchCommand extends AbstractBranchCommand implements Command {
         }
 
         // First commit.
-        String[] commitCmd = new String[] {
-            HgCommandConstants.COMMIT_CMD, HgCommandConstants.MESSAGE_OPTION, scmBranchParameters.getMessage()
-        };
+        String[] commitCmd =
+                new String[] {HgCommandConstants.COMMIT_CMD, HgUtils.messageOption(scmBranchParameters.getMessage())};
 
         result = HgUtils.execute(new HgConsumer(), workingDir, commitCmd);
 
@@ -107,7 +106,10 @@ public class HgBranchCommand extends AbstractBranchCommand implements Command {
             if (!repository.getURI().equals(fileSet.getBasedir().getAbsolutePath())) {
 
                 String[] pushCmd = new String[] {
-                    HgCommandConstants.PUSH_CMD, HgCommandConstants.NEW_BRANCH_OPTION, repository.getURI()
+                    HgCommandConstants.PUSH_CMD,
+                    HgCommandConstants.NEW_BRANCH_OPTION,
+                    HgCommandConstants.END_OF_OPTIONS,
+                    repository.getURI()
                 };
 
                 result = HgUtils.execute(new HgConsumer(), fileSet.getBasedir(), pushCmd);

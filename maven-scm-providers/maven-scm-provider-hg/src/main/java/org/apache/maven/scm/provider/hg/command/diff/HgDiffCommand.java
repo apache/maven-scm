@@ -46,7 +46,7 @@ public class HgDiffCommand extends AbstractDiffCommand implements Command {
             if (endRevision != null && !StringUtils.isEmpty(endRevision.getName())) {
                 revArg += ".." + endRevision;
             }
-            diffCmd = new String[] {HgCommandConstants.DIFF_CMD, HgCommandConstants.REVISION_OPTION, revArg};
+            diffCmd = new String[] {HgCommandConstants.DIFF_CMD, HgCommandConstants.REVISION_OPTION + revArg};
         } else {
             diffCmd = new String[] {HgCommandConstants.DIFF_CMD};
         }

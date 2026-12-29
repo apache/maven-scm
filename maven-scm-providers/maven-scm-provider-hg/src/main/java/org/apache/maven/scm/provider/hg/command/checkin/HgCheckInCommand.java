@@ -80,7 +80,7 @@ public class HgCheckInCommand extends AbstractCheckInCommand {
         }
 
         // Commit to local branch
-        String[] commitCmd = new String[] {HgCommandConstants.COMMIT_CMD, HgCommandConstants.MESSAGE_OPTION, message};
+        String[] commitCmd = new String[] {HgCommandConstants.COMMIT_CMD, HgUtils.messageOption(message)};
         commitCmd = HgUtils.expandCommandLine(commitCmd, fileSet);
         ScmResult result = HgUtils.execute(new HgConsumer(), fileSet.getBasedir(), commitCmd);
 
@@ -93,6 +93,7 @@ public class HgCheckInCommand extends AbstractCheckInCommand {
                 String[] pushCmd = new String[] {
                     HgCommandConstants.PUSH_CMD,
                     differentOutgoingBranch ? HgCommandConstants.REVISION_OPTION + branchName : null,
+                    HgCommandConstants.END_OF_OPTIONS,
                     repository.getURI()
                 };
 

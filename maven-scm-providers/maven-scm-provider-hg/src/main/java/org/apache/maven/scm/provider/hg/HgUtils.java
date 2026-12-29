@@ -20,6 +20,7 @@ package org.apache.maven.scm.provider.hg;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -162,20 +163,31 @@ public final class HgUtils {
 
     public static String[] expandCommandLine(String[] cmdAndArgs, ScmFileSet additionalFiles) {
         List<File> filesList = additionalFiles.getFileList();
-        String[] cmd = new String[filesList.size() + cmdAndArgs.length];
-
-        // Copy command into array
-        System.arraycopy(cmdAndArgs, 0, cmd, 0, cmdAndArgs.length);
-
-        // Add files as additional parameter into the array
-        int i = 0;
-        for (File scmFile : filesList) {
-            String file = scmFile.getPath().replace('\\', File.separatorChar);
-            cmd[i + cmdAndArgs.length] = file;
-            i++;
+        if (filesList.isEmpty()) {
+            return cmdAndArgs.clone();
         }
 
-        return cmd;
+        List<String> cmd = new ArrayList<>(Arrays.asList(cmdAndArgs));
+        cmd.add(HgCommandConstants.END_OF_OPTIONS);
+        for (File scmFile : filesList) {
+            cmd.add(scmFile.getPath().replace('\\', File.separatorChar));
+        }
+        return cmd.toArray(new String[0]);
+    }
+
+    /**
+     * Returns the message option with its value in one argument. As a separate argument, Mercurial would read a
+     * message such as <code>--config=...</code> as an option.
+     *
+     * @param message the commit message
+     * @return the argument
+     * @throws ScmException if there is no message
+     */
+    public static String messageOption(String message) throws ScmException {
+        if (message == null) {
+            throw new ScmException("message must be specified");
+        }
+        return HgCommandConstants.MESSAGE_OPTION + "=" + message;
     }
 
     public static int getCurrentRevisionNumber(File workingDir) throws ScmException {
