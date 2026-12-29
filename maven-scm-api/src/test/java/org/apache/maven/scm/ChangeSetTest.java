@@ -78,6 +78,14 @@ class ChangeSetTest {
                 () -> assertFalse(instance.containsFilename("dammy")));
     }
 
+    @Test
+    void authorCannotEndCData() {
+        instance.setAuthor("a]]></author><author>b");
+
+        assertTrue(
+                instance.toXML().contains("<author><![CDATA[a] ] ></author><author>b]]></author>"), instance.toXML());
+    }
+
     /**
      * Test of toString method
      */

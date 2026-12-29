@@ -89,6 +89,41 @@ public class SvnChangeLogConsumerTest extends ScmTestCase {
         assertEquals("Minor formatting changes.\n", entry.getComment(), "Valid comment expected");
     }
 
+    @Test
+    void dashedLineInComment() {
+        String dashes = "------------------------------------------------------------------------";
+        String[] log = {
+            dashes,
+            "r2 | user | 2026-12-29 11:30:55 +0100 (Tue, 29 Dec 2026) | 5 lines",
+            "Changed paths:",
+            "   M /a",
+            "",
+            "First line",
+            dashes,
+            "r9 | other | 2020-01-01 00:00:00 +0000 (Wed, 01 Jan 2020) | 1 line",
+            "",
+            "Last line",
+            dashes,
+            "r1 | user | 2026-12-28 11:30:55 +0100 (Mon, 28 Dec 2026) | 1 line",
+            "Changed paths:",
+            "   A /a",
+            "",
+            "Initial",
+            dashes
+        };
+
+        for (String line : log) {
+            consumer.consumeLine(line);
+        }
+
+        assertEquals(2, consumer.getModifications().size());
+        ChangeSet second = consumer.getModifications().get(0);
+        assertEquals("2", second.getRevision());
+        assertEquals(String.join("\n", log[5], log[6], log[7], log[8], log[9], ""), second.getComment());
+        assertEquals("1", consumer.getModifications().get(1).getRevision());
+        assertEquals("Initial\n", consumer.getModifications().get(1).getComment());
+    }
+
     private static String getLocalizedDate(String date, TimeZone timeZone) throws Exception {
         DateFormat fmt = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         fmt.setTimeZone(timeZone);

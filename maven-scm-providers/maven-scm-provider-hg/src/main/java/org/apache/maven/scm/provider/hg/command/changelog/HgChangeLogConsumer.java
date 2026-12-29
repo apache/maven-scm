@@ -56,6 +56,8 @@ public class HgChangeLogConsumer extends HgConsumer {
 
     private String currentRevision;
 
+    private boolean inMessage;
+
     @SuppressWarnings("unused")
     private String currentBranch; // don't know what to do with this
 
@@ -76,7 +78,12 @@ public class HgChangeLogConsumer extends HgConsumer {
         // override default behaviour which tries to pick through things for some standard messages.  that
         // does not apply here
         String trimmedLine = line.trim();
-        doConsume(null, trimmedLine);
+        if (inMessage && line.startsWith("\t")) {
+            // the template indents the message, so that none of its lines is mistaken for a field
+            appendToComment(trimmedLine);
+        } else {
+            doConsume(null, trimmedLine);
+        }
     }
 
     /**
@@ -88,6 +95,7 @@ public class HgChangeLogConsumer extends HgConsumer {
         // new changeset
         if (line.startsWith(REVNO_TAG)) {
             // Init a new changeset
+            inMessage = false;
             currentChange = new ChangeSet();
             currentChange.setFiles(new ArrayList<>(0));
             logEntries.add(currentChange);
@@ -118,11 +126,14 @@ public class HgChangeLogConsumer extends HgConsumer {
                 currentChange.addFile(changeFile);
             }
         } else if (line.startsWith(MESSAGE_TOKEN)) {
+            inMessage = true;
             currentChange.setComment("");
         } else {
-            StringBuilder comment = new StringBuilder(currentChange.getComment());
-            comment.append(line);
-            currentChange.setComment(comment.toString());
+            appendToComment(line);
         }
+    }
+
+    private void appendToComment(String line) {
+        currentChange.setComment(currentChange.getComment() + line);
     }
 }
