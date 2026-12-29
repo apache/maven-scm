@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import org.apache.maven.scm.ScmException;
 import org.apache.maven.scm.ScmFileSet;
@@ -57,6 +58,9 @@ public final class HgUtils {
      * Map between command and its valid exit codes.
      */
     private static final Map<String, List<Integer>> EXIT_CODE_MAP = new HashMap<>();
+
+    /** The user name and the password of a URL; the password reaches up to the last at sign before the path. */
+    private static final Pattern PASSWORD_IN_URL = Pattern.compile("(://[^:/\\s]*:)[^/\\s]+@");
 
     /**
      * Default exit codes for entries not in exitCodeMap.
@@ -130,7 +134,7 @@ public final class HgUtils {
     }
 
     static Commandline buildCmd(File workingDir, String[] cmdAndArgs) throws ScmException {
-        Commandline cmd = new Commandline();
+        Commandline cmd = new MaskedCommandline();
         cmd.setExecutable(HgCommandConstants.EXEC);
         cmd.addArguments(cmdAndArgs);
         if (workingDir != null) {
@@ -292,14 +296,26 @@ public final class HgUtils {
     }
 
     public static String maskPassword(Commandline cl) {
-        String clString = cl.toString();
+        return maskPassword(cl.toString());
+    }
 
-        int pos = clString.indexOf('@');
+    /**
+     * Masks the password of the URLs in a text.
+     *
+     * @param text a text such as a command line
+     * @return the text without passwords
+     */
+    public static String maskPassword(String text) {
+        return PASSWORD_IN_URL.matcher(text).replaceAll("$1*****@");
+    }
 
-        if (pos > 0) {
-            clString = clString.replaceAll(":\\w+@", ":*****@");
+    /**
+     * A command line whose string form, which ends up in results and exceptions, does not show the password.
+     */
+    private static final class MaskedCommandline extends Commandline {
+        @Override
+        public String toString() {
+            return maskPassword(super.toString());
         }
-
-        return clString;
     }
 }

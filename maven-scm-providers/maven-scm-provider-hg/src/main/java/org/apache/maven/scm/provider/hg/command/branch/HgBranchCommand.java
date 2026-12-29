@@ -148,6 +148,6 @@ public class HgBranchCommand extends AbstractBranchCommand implements Command {
                 result.append(" ");
             }
         }
-        return result.toString();
+        return HgUtils.maskPassword(result.toString());
     }
 }
