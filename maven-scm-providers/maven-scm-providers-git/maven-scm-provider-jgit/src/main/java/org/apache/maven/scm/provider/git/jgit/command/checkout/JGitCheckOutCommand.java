@@ -128,7 +128,7 @@ public class JGitCheckOutCommand extends AbstractCheckOutCommand
                 cfg.install();
 
                 // no git repo seems to exist, let's clone the original repo
-                CredentialsProvider credentials = JGitUtils.getCredentials((GitScmProviderRepository) repo);
+                CredentialsProvider credentials = JGitUtils.getFetchCredentials(repository);
                 logger.info("cloning [" + branch + "] to " + fileSet.getBasedir());
                 CloneCommand command = Git.cloneRepository().setURI(repository.getFetchUrl());
 
@@ -153,7 +153,8 @@ public class JGitCheckOutCommand extends AbstractCheckOutCommand
                     && new File(fileSet.getBasedir(), ".git").exists()
                     && !result.getBranches().isEmpty()) {
                 // git repo exists, so we must git-pull the changes
-                CredentialsProvider credentials = JGitUtils.prepareSession(git, repository);
+                JGitUtils.prepareSession(git, repository);
+                CredentialsProvider credentials = JGitUtils.getFetchCredentials(repository);
 
                 if (version != null && StringUtils.isNotEmpty(version.getName()) && (version instanceof ScmTag)) {
                     // A tag will not be pulled but we only fetch all the commits from the upstream repo

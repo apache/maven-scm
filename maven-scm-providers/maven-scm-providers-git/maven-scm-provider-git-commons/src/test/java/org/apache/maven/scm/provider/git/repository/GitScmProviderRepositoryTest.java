@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -410,6 +411,44 @@ class GitScmProviderRepositoryTest extends ScmTestCase {
                 "git.apache.org",
                 0,
                 null);
+    }
+
+    @Test
+    void testCredentialsAreOnlyForTheHostOfThePushUrl() throws Exception {
+        GitScmProviderRepository repository = new GitScmProviderRepository(
+                "[fetch=]https://mirror.example.org/repo.git[push=]https://git.example.org/repo.git", "user", "secret");
+
+        assertEquals("https://user:secret@git.example.org/repo.git", repository.getPushUrl());
+        assertEquals("https://mirror.example.org/repo.git", repository.getFetchUrl());
+        assertNull(repository.getFetchUser());
+        assertNull(repository.getFetchPassword());
+    }
+
+    @Test
+    void testCredentialsOfThePushUrlAreNotUsedForAnotherFetchHost() throws Exception {
+        GitScmProviderRepository repository = new GitScmProviderRepository(
+                "[push=]https://user:secret@git.example.org/repo.git[fetch=]https://reader:pass@mirror.example.org/repo.git");
+
+        assertEquals("https://user:secret@git.example.org/repo.git", repository.getPushUrl());
+        assertEquals("https://reader:pass@mirror.example.org/repo.git", repository.getFetchUrl());
+    }
+
+    @Test
+    void testCredentialsAreUsedForTheSameHostWithAnotherProtocolAndPort() throws Exception {
+        GitScmProviderRepository repository = new GitScmProviderRepository(
+                "[fetch=]https://git.example.org/repo.git[push=]ssh://GIT.example.org:7999/repo.git", "user", "secret");
+
+        assertEquals("https://user:secret@git.example.org/repo.git", repository.getFetchUrl());
+        assertEquals("user", repository.getFetchUser());
+        assertEquals("secret", repository.getFetchPassword());
+    }
+
+    @Test
+    void testCredentialsAreUsedForTheFetchUrlWhenThePushUrlHasNoHost() throws Exception {
+        GitScmProviderRepository repository = new GitScmProviderRepository(
+                "[fetch=]https://git.example.org/repo.git[push=]file:///tmp/repo.git", "user", "secret");
+
+        assertEquals("https://user:secret@git.example.org/repo.git", repository.getFetchUrl());
     }
 
     // ----------------------------------------------------------------------

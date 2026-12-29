@@ -69,7 +69,8 @@ public class JGitListCommand extends AbstractListCommand implements GitCommand {
         Git git = null;
         try {
             git = JGitUtils.openRepo(fileSet.getBasedir());
-            CredentialsProvider credentials = JGitUtils.prepareSession(git, (GitScmProviderRepository) repo);
+            JGitUtils.prepareSession(git, (GitScmProviderRepository) repo);
+            CredentialsProvider credentials = JGitUtils.getFetchCredentials((GitScmProviderRepository) repo);
 
             List<ScmFile> list = new ArrayList<>();
             Collection<Ref> lsResult = git.lsRemote()
