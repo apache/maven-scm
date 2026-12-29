@@ -25,6 +25,7 @@ import org.apache.maven.scm.command.blame.AbstractBlameCommand;
 import org.apache.maven.scm.command.blame.BlameScmResult;
 import org.apache.maven.scm.provider.ScmProviderRepository;
 import org.apache.maven.scm.provider.hg.HgUtils;
+import org.apache.maven.scm.provider.hg.command.HgCommandConstants;
 
 /**
  * @author Evgeny Mandrikov
@@ -44,6 +45,7 @@ public class HgBlameCommand extends AbstractBlameCommand {
             "--user", // list the author
             "--date", // list the date
             "--changeset", // list the global revision number
+            HgCommandConstants.END_OF_OPTIONS,
             filename
         };
         HgBlameConsumer consumer = new HgBlameConsumer();

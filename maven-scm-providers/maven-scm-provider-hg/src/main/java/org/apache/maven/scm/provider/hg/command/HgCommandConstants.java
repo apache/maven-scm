@@ -129,6 +129,9 @@ public final class HgCommandConstants {
 
     public static final String MESSAGE_OPTION = "--message";
 
+    /** Ends the options: Mercurial reads everything after it as an operand, even if it starts with a dash. */
+    public static final String END_OF_OPTIONS = "--";
+
     public static final String REVISION_OPTION = "-r";
 
     public static final String DATE_OPTION = "--date";

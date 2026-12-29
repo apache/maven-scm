@@ -127,8 +127,7 @@ public class HgChangeLogCommand extends AbstractChangeLogCommand implements Comm
             HgCommandConstants.TEMPLATE_OPTION,
             HgCommandConstants.TEMPLATE_FORMAT,
             HgCommandConstants.NO_MERGES_OPTION,
-            HgCommandConstants.REVISION_OPTION,
-            revisionInterval.toString()
+            HgCommandConstants.REVISION_OPTION + revisionInterval
         };
         HgChangeLogConsumer consumer = new HgChangeLogConsumer(datePattern);
         ScmResult result = HgUtils.execute(consumer, fileSet.getBasedir(), cmd);

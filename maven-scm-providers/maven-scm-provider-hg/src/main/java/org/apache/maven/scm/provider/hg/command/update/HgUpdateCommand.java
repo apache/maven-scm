@@ -54,19 +54,17 @@ public class HgUpdateCommand extends AbstractUpdateCommand implements Command {
             throws ScmException {
         File workingDir = fileSet.getBasedir();
 
+        String version = tag != null && !StringUtils.isEmpty(tag.getName()) ? tag.getName() : "tip";
         String[] updateCmd;
         // Update branch
         if (repo.isPushChanges()) {
-            updateCmd = new String[] {
-                HgCommandConstants.PULL_CMD,
-                HgCommandConstants.REVISION_OPTION,
-                tag != null && !StringUtils.isEmpty(tag.getName()) ? tag.getName() : "tip"
-            };
+            updateCmd = new String[] {HgCommandConstants.PULL_CMD, HgCommandConstants.REVISION_OPTION + version};
         } else {
             updateCmd = new String[] {
                 HgCommandConstants.UPDATE_CMD,
-                tag != null && !StringUtils.isEmpty(tag.getName()) ? tag.getName() : "tip",
-                HgCommandConstants.CLEAN_OPTION
+                HgCommandConstants.CLEAN_OPTION,
+                HgCommandConstants.END_OF_OPTIONS,
+                version
             };
         }
         ScmResult updateResult = HgUtils.execute(new HgConsumer(), workingDir, updateCmd);

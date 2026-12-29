@@ -70,12 +70,12 @@ public class HgCheckOutCommand extends AbstractCheckOutCommand implements Comman
             cmdList.add(HgCommandConstants.UPDATE_CMD);
         }
         if (scmVersion != null && !StringUtils.isEmpty(scmVersion.getName())) {
-            cmdList.add(HgCommandConstants.REVISION_OPTION);
-            cmdList.add(scmVersion.getName());
+            cmdList.add(HgCommandConstants.REVISION_OPTION + scmVersion.getName());
         }
         if (!repo.isPushChanges()) {
             cmdList.add(HgCommandConstants.CLEAN_OPTION);
         }
+        cmdList.add(HgCommandConstants.END_OF_OPTIONS);
         cmdList.add(url);
         cmdList.add(checkoutDir.getAbsolutePath());
         String[] checkoutCmd = cmdList.toArray(new String[0]);

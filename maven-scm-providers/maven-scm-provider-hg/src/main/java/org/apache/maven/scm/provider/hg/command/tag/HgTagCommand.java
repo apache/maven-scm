@@ -75,7 +75,10 @@ public class HgTagCommand extends AbstractTagCommand implements Command {
 
         // build the command
         String[] tagCmd = new String[] {
-            HgCommandConstants.TAG_CMD, HgCommandConstants.MESSAGE_OPTION, scmTagParameters.getMessage(), tag
+            HgCommandConstants.TAG_CMD,
+            HgUtils.messageOption(scmTagParameters.getMessage()),
+            HgCommandConstants.END_OF_OPTIONS,
+            tag
         };
 
         // keep the command about in string form for reporting
@@ -95,6 +98,7 @@ public class HgTagCommand extends AbstractTagCommand implements Command {
                     String[] pushCmd = new String[] {
                         HgCommandConstants.PUSH_CMD,
                         differentOutgoingBranch ? HgCommandConstants.REVISION_OPTION + branchName : null,
+                        HgCommandConstants.END_OF_OPTIONS,
                         repository.getURI()
                     };
 
