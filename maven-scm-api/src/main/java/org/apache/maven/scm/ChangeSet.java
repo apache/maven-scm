@@ -485,7 +485,7 @@ public class ChangeSet implements Serializable {
                     .append("</time>\n");
         }
 
-        buffer.append("\t\t<author><![CDATA[").append(author).append("]]></author>\n");
+        buffer.append("\t\t<author><![CDATA[").append(removeCDataEnd(author)).append("]]></author>\n");
 
         if (parentRevision != null) {
             buffer.append("\t\t<parent>").append(getParentRevision()).append("</parent>\n");

@@ -102,6 +102,16 @@ public class SvnChangeLogConsumer extends AbstractConsumer {
     private StringBuilder currentComment;
 
     /**
+     * The number of lines of the comment according to the header, or 0 if the header does not tell.
+     */
+    private int commentLines;
+
+    /**
+     * The number of lines of the comment read so far.
+     */
+    private int commentLinesRead;
+
+    /**
      * The regular expression used to match header lines.
      */
     private static final Pattern HEADER_REG_EXP = Pattern.compile("^(.+) \\| (.+) \\| (.+) \\|.*$");
@@ -111,6 +121,11 @@ public class SvnChangeLogConsumer extends AbstractConsumer {
     private static final int AUTHOR_GROUP = 2;
 
     private static final int DATE_GROUP = 3;
+
+    /**
+     * The number of comment lines at the end of the header line, like {@code | 3 lines}, in any language.
+     */
+    private static final Pattern COMMENT_LINES_REG_EXP = Pattern.compile("\\|\\D*(\\d{1,9})\\D*$");
 
     private static final Pattern REVISION_REG_EXP1 = Pattern.compile("rev (\\d+):");
 
@@ -189,6 +204,10 @@ public class SvnChangeLogConsumer extends AbstractConsumer {
         currentChange.setDate(getDate(matcher.group(DATE_GROUP)));
 
         currentChange.setRevision(currentRevision);
+
+        Matcher commentLinesMatcher = COMMENT_LINES_REG_EXP.matcher(line);
+        commentLines = commentLinesMatcher.find() ? Integer.parseInt(commentLinesMatcher.group(1)) : 0;
+        commentLinesRead = 0;
 
         status = GET_FILE;
     }
@@ -276,13 +295,15 @@ public class SvnChangeLogConsumer extends AbstractConsumer {
      * @param line a line of text from the svn log output
      */
     private void processGetComment(String line) {
-        if (line.equals(COMMENT_END_TOKEN)) {
+        // a dashed line can also be part of the comment
+        if (line.equals(COMMENT_END_TOKEN) && commentLinesRead >= commentLines) {
             currentChange.setComment(currentComment.toString());
 
             entries.add(currentChange);
 
             status = GET_HEADER;
         } else {
+            commentLinesRead++;
             currentComment.append(line).append('\n');
         }
     }
