@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class HgUtilsTest {
 
@@ -50,6 +51,28 @@ public class HgUtilsTest {
                     StringUtils.split(cmd.getArguments()[shellArgs.length])[2]);
         } else {
             assertEquals("https://username:*****@example.com/foobar", cmd.getArguments()[3]);
+        }
+    }
+
+    @Test
+    void testCommandLineTextHasNoPassword() throws Exception {
+        for (String user : new String[] {"username", "username@example.org"}) {
+            for (String password : new String[] {"password", "pass-word", "p%40ss!", "p@ss"}) {
+                String url = "https://" + user + ":" + password + "@example.com/a";
+                String text = HgUtils.buildCmd(null, new String[] {HgCommandConstants.PUSH_CMD, url})
+                        .toString();
+
+                assertTrue(text.contains("https://" + user + ":*****@example.com/a"), text);
+            }
+        }
+    }
+
+    @Test
+    void testUrlWithoutPasswordIsUnchanged() throws Exception {
+        for (String url : new String[] {"https://example.com:8080/a@b", "ssh://username@example.com/a"}) {
+            String text = HgUtils.maskPassword(HgUtils.buildCmd(null, new String[] {HgCommandConstants.PUSH_CMD, url}));
+
+            assertTrue(text.contains(url), text);
         }
     }
 }

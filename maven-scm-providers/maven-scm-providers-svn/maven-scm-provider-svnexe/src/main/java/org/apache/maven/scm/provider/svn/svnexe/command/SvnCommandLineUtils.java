@@ -71,7 +71,7 @@ public final class SvnCommandLineUtils {
 
     public static Commandline getBaseSvnCommandLine(
             File workingDirectory, SvnScmProviderRepository repository, boolean interactive) {
-        Commandline cl = new Commandline();
+        Commandline cl = new MaskedCommandline();
 
         cl.setExecutable("svn");
         try {
@@ -182,8 +182,10 @@ public final class SvnCommandLineUtils {
     }
 
     public static String cryptPassword(Commandline cl) {
-        String clString = cl.toString();
+        return cryptPassword(cl.toString());
+    }
 
+    private static String cryptPassword(String clString) {
         final String passwordOpt = "--password";
         String quoteChar;
         String escapedQuoteChar;
@@ -223,13 +225,23 @@ public final class SvnCommandLineUtils {
                 }
                 afterPassword = afterPassword.substring(afterPassword.indexOf(quoteChar, pos) + quoteChar.length());
             } else {
-                // We assume that the password arg ist not the last one on the arg list
-                afterPassword = afterPassword.substring(afterPassword.indexOf(' '));
+                pos = afterPassword.indexOf(' ');
+                afterPassword = pos < 0 ? "" : afterPassword.substring(pos);
             }
 
             clString = beforePassword + cryptedPassword + afterPassword;
         }
 
         return clString;
+    }
+
+    /**
+     * A command line whose string form, which ends up in results and exceptions, does not show the password.
+     */
+    private static final class MaskedCommandline extends Commandline {
+        @Override
+        public String toString() {
+            return cryptPassword(super.toString());
+        }
     }
 }

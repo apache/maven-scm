@@ -19,6 +19,7 @@
 package org.apache.maven.scm.provider.svn.svnexe.command;
 
 import java.io.File;
+import java.util.Arrays;
 
 import org.apache.maven.scm.ScmTestCase;
 import org.apache.maven.scm.provider.svn.repository.SvnScmProviderRepository;
@@ -27,7 +28,9 @@ import org.codehaus.plexus.util.cli.Commandline;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * @author <a href="mailto:evenisse@apache.org">Emmanuel Venisse</a>
@@ -135,5 +138,16 @@ public class SvnCommandLineUtilsTest extends ScmTestCase {
                 "svn --username username --no-auth-cache --non-interactive",
                 new File("."),
                 SvnCommandLineUtils.getBaseSvnCommandLine(new File("."), repo, false));
+    }
+
+    @Test
+    void testCommandLineTextHasNoPassword() throws Exception {
+        SvnScmProviderRepository repo =
+                new SvnScmProviderRepository("https://svn.example.com/repo", "username", "pass-word");
+        Commandline cl = SvnCommandLineUtils.getBaseSvnCommandLine(new File("."), repo, false);
+
+        assertFalse(cl.toString().contains("pass-word"), cl.toString());
+        assertTrue(Arrays.asList(cl.getArguments()).contains("pass-word"));
+        assertEquals(cl.toString(), SvnCommandLineUtils.cryptPassword(cl));
     }
 }
