@@ -73,10 +73,11 @@ public class GitBlameCommand extends AbstractBlameCommand implements GitCommand 
     protected static Commandline createCommandLine(File workingDirectory, String filename, boolean ignoreWhitespace) {
         Commandline cl = GitCommandLineUtils.getBaseGitCommandLine(workingDirectory, "blame");
         cl.createArg().setValue("--porcelain");
-        cl.createArg().setValue(filename);
         if (ignoreWhitespace) {
             cl.createArg().setValue("-w");
         }
+        cl.createArg().setValue("--");
+        cl.createArg().setValue(filename);
         return cl;
     }
 }

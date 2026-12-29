@@ -90,7 +90,7 @@ public class GitUntagCommand extends AbstractUntagCommand implements GitCommand 
         Commandline cl = GitCommandLineUtils.getBaseGitCommandLine(workingDirectory, "tag");
 
         cl.createArg().setValue("-d");
-        cl.createArg().setValue(tag);
+        GitCommandLineUtils.addOperand(cl, tag);
 
         return cl;
     }
@@ -100,7 +100,7 @@ public class GitUntagCommand extends AbstractUntagCommand implements GitCommand 
                 fileSet.getBasedir(), "push", repository, environmentVariables);
 
         cl.createArg().setValue("--delete");
-        cl.createArg().setValue(repository.getPushUrl());
+        GitCommandLineUtils.addOperand(cl, repository.getPushUrl());
         cl.createArg().setValue("refs/tags/" + tag);
 
         return cl;

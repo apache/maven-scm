@@ -72,7 +72,7 @@ public class GitRemoteInfoCommand extends AbstractRemoteInfoCommand implements G
         cl.setWorkingDirectory(System.getProperty("java.io.tmpdir"));
 
         String remoteUrl = repository.getPushUrl();
-        cl.createArg().setValue(remoteUrl);
+        GitCommandLineUtils.addOperand(cl, remoteUrl);
 
         return cl;
     }

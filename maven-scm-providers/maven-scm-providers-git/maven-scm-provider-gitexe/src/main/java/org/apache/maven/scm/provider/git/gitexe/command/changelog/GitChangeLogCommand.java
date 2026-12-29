@@ -293,10 +293,10 @@ public class GitChangeLogCommand extends AbstractChangeLogCommand implements Git
                 versionRange.append(StringEscapeUtils.escapeJava(endVersion.getName()));
             }
 
-            cl.createArg().setValue(versionRange.toString());
+            GitCommandLineUtils.addOperand(cl, versionRange.toString());
 
         } else if (version != null) {
-            cl.createArg().setValue(StringEscapeUtils.escapeJava(version.getName()));
+            GitCommandLineUtils.addOperand(cl, StringEscapeUtils.escapeJava(version.getName()));
         }
 
         if (limit != null && limit > 0) {
@@ -304,7 +304,7 @@ public class GitChangeLogCommand extends AbstractChangeLogCommand implements Git
         }
 
         if (branch != null && branch.getName() != null && branch.getName().length() > 0) {
-            cl.createArg().setValue(branch.getName());
+            GitCommandLineUtils.addOperand(cl, branch.getName());
         }
 
         // Insert a separator to make sure that files aren't interpreted as part of the version spec

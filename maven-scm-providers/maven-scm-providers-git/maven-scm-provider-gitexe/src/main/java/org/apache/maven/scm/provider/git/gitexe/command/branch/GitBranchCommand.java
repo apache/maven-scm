@@ -105,7 +105,7 @@ public class GitBranchCommand extends AbstractBranchCommand implements GitComman
             GitScmProviderRepository repository, File workingDirectory, String branch) {
         Commandline cl = GitCommandLineUtils.getBaseGitCommandLine(workingDirectory, "branch");
 
-        cl.createArg().setValue(branch);
+        GitCommandLineUtils.addOperand(cl, branch);
 
         return cl;
     }
@@ -114,7 +114,7 @@ public class GitBranchCommand extends AbstractBranchCommand implements GitComman
         Commandline cl = GitCommandLineUtils.getBaseGitCommandLine(
                 fileSet.getBasedir(), "push", repository, environmentVariables);
 
-        cl.createArg().setValue(repository.getPushUrl());
+        GitCommandLineUtils.addOperand(cl, repository.getPushUrl());
         cl.createArg().setValue("refs/heads/" + branch);
 
         return cl;
