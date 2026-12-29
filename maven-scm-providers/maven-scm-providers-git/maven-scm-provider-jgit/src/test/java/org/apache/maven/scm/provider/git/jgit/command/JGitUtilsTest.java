@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.maven.scm.provider.git.repository.GitScmProviderRepository;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.storage.file.WindowCacheStats;
@@ -33,9 +34,28 @@ import org.junit.jupiter.api.io.TempDir;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JGitUtilsTest {
+    @Test
+    void fetchFromAnotherHostDoesNotGetTheCredentialsForThePushUrl() throws Exception {
+        GitScmProviderRepository repository = new GitScmProviderRepository(
+                "[fetch=]https://mirror.example.org/repo.git[push=]https://git.example.org/repo.git", "user", "secret");
+
+        assertNotNull(JGitUtils.getCredentials(repository));
+        assertNull(JGitUtils.getFetchCredentials(repository));
+    }
+
+    @Test
+    void fetchFromTheSameHostGetsTheCredentials() throws Exception {
+        GitScmProviderRepository repository =
+                new GitScmProviderRepository("https://git.example.org/repo.git", "user", "secret");
+
+        assertNotNull(JGitUtils.getFetchCredentials(repository));
+    }
+
     @Test
     void openRepoReturnsAnOpenRepositoryForNestedDirectory(@TempDir Path tempDir) throws Exception {
         initializeRepository(tempDir);

@@ -196,6 +196,43 @@ public class GitScmProviderRepository extends ScmProviderRepositoryWithHost {
     }
 
     /**
+     * Returns the user for the fetch URL. {@link #getUser()} belongs to the host of the push URL, so it is only used if
+     * the fetch URL has the same host. Otherwise it is the user in the fetch URL itself.
+     *
+     * @return the user, may be {@code null}
+     * @since 2.3.0
+     */
+    public String getFetchUser() {
+        return getUser(fetchInfo);
+    }
+
+    /**
+     * Returns the password for the fetch URL, by the same rule as {@link #getFetchUser()}.
+     *
+     * @return the password, may be {@code null}
+     * @since 2.3.0
+     */
+    public String getFetchPassword() {
+        return getPassword(fetchInfo);
+    }
+
+    // if specified on the commandline or other configuration, we take this.
+    private String getUser(RepositoryUrl repoUrl) {
+        return isOnPushHost(repoUrl) && getUser() != null && getUser().length() > 0 ? getUser() : repoUrl.getUserName();
+    }
+
+    private String getPassword(RepositoryUrl repoUrl) {
+        return isOnPushHost(repoUrl) && getPassword() != null && getPassword().length() > 0
+                ? getPassword()
+                : repoUrl.getPassword();
+    }
+
+    /** A push URL without a host, such as a file URL, has no credentials that could be meant for it. */
+    private boolean isOnPushHost(RepositoryUrl repoUrl) {
+        return pushInfo.getHost().isEmpty() || pushInfo.getHost().equalsIgnoreCase(repoUrl.getHost());
+    }
+
+    /**
      * @return the URL used to push to the upstream repository
      */
     public String getPushUrl() {
@@ -257,16 +294,8 @@ public class GitScmProviderRepository extends ScmProviderRepositoryWithHost {
 
         // add user information if given and allowed for the protocol
         if (urlSupportsUserInformation) {
-            String userName = repoUrl.getUserName();
-            // if specified on the commandline or other configuration, we take this.
-            if (getUser() != null && getUser().length() > 0) {
-                userName = getUser();
-            }
-
-            String password = repoUrl.getPassword();
-            if (getPassword() != null && getPassword().length() > 0) {
-                password = getPassword();
-            }
+            String userName = getUser(repoUrl);
+            String password = getPassword(repoUrl);
 
             if (userName != null && userName.length() > 0) {
                 String userInfo = userName;

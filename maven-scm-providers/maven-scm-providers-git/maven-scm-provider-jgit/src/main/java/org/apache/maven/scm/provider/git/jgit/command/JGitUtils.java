@@ -139,7 +139,7 @@ public class JGitUtils {
      *
      * @param git        the instance to configure (only in memory, not saved)
      * @param repository the repo config to be used
-     * @return {@link CredentialsProvider} in case credential information is configured in the repository
+     * @return {@link CredentialsProvider} for the push URL in case credential information is configured in the repository
      */
     public static CredentialsProvider prepareSession(Git git, GitScmProviderRepository repository) {
         StoredConfig config = git.getRepository().getConfig();
@@ -153,7 +153,7 @@ public class JGitUtils {
     }
 
     /**
-     * Creates a credentials provider from the information passed in the
+     * Creates a credentials provider for the push URL from the information passed in the
      * repository. Current implementation supports: <br>
      * <ul><li>UserName/Password</li></ul>
      * <p>
@@ -163,9 +163,25 @@ public class JGitUtils {
      *         provider with
      */
     public static CredentialsProvider getCredentials(GitScmProviderRepository repository) {
-        if (StringUtils.isNotBlank(repository.getUser()) && StringUtils.isNotBlank(repository.getPassword())) {
-            return new UsernamePasswordCredentialsProvider(
-                    repository.getUser().trim(), repository.getPassword().trim());
+        return createCredentialsProvider(repository.getUser(), repository.getPassword());
+    }
+
+    /**
+     * Creates a credentials provider for the fetch URL, which can be on another host than the push URL.
+     *
+     * @param repository the config to get the details from
+     * @return <code>null</code> if there is not enough info to create a
+     *         provider with
+     * @see GitScmProviderRepository#getFetchUser()
+     * @since 2.3.0
+     */
+    public static CredentialsProvider getFetchCredentials(GitScmProviderRepository repository) {
+        return createCredentialsProvider(repository.getFetchUser(), repository.getFetchPassword());
+    }
+
+    private static CredentialsProvider createCredentialsProvider(String user, String password) {
+        if (StringUtils.isNotBlank(user) && StringUtils.isNotBlank(password)) {
+            return new UsernamePasswordCredentialsProvider(user.trim(), password.trim());
         }
 
         return null;
